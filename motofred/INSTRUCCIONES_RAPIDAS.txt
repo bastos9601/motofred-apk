@@ -1,0 +1,141 @@
+================================================================================
+INSTRUCCIONES RÁPIDAS: CONFIGURAR FOTOS DE CONDUCTORES
+================================================================================
+
+✅ PASO 1: app.json - YA ESTÁ HECHO
+   - Los permisos de cámara y galería ya están configurados
+   - No necesitas hacer nada
+
+================================================================================
+
+⏳ PASO 2: AGREGAR CAMPOS A LA BASE DE DATOS (1 minuto)
+
+1. Ve a: https://supabase.com
+2. Inicia sesión
+3. Selecciona tu proyecto
+4. En el menú izquierdo, busca "SQL Editor"
+5. Haz clic en "New Query"
+6. Copia y pega esto:
+
+---COPIA DESDE AQUÍ---
+ALTER TABLE conductores 
+ADD COLUMN IF NOT EXISTS foto_url TEXT,
+ADD COLUMN IF NOT EXISTS foto_ruta TEXT;
+
+CREATE INDEX IF NOT EXISTS idx_conductores_foto ON conductores(foto_url);
+---HASTA AQUÍ---
+
+7. Haz clic en el botón azul "Run"
+8. Espera a que aparezca un ✓
+
+================================================================================
+
+⏳ PASO 3: CREAR BUCKET EN STORAGE (1 minuto)
+
+1. En Supabase, ve a "Storage" (menú izquierdo)
+2. Haz clic en "+ New bucket"
+3. En "Bucket name", escribe: conductores
+4. Haz clic en "Create bucket"
+5. Espera a que aparezca en la lista
+
+================================================================================
+
+⏳ PASO 4: CONFIGURAR POLÍTICAS (5 minutos)
+
+1. En Storage, haz clic en el bucket "conductores"
+2. Ve a la pestaña "Policies"
+3. Haz clic en "+ New Policy"
+
+POLÍTICA 1 (Lectura Pública):
+- Selecciona "For queries only"
+- Selecciona "SELECT"
+- En "Target roles", selecciona "Public"
+- En "Using expression", escribe: true
+- Haz clic en "Review"
+- Haz clic en "Save policy"
+
+POLÍTICA 2 (Escritura Autenticada):
+- Haz clic en "+ New Policy"
+- Selecciona "For all operations"
+- Selecciona "INSERT"
+- En "Target roles", selecciona "Authenticated"
+- En "With check expression", escribe: bucket_id = 'conductores'
+- Haz clic en "Review"
+- Haz clic en "Save policy"
+
+POLÍTICA 3 (Eliminación Autenticada):
+- Haz clic en "+ New Policy"
+- Selecciona "For all operations"
+- Selecciona "DELETE"
+- En "Target roles", selecciona "Authenticated"
+- En "Using expression", escribe: bucket_id = 'conductores'
+- Haz clic en "Review"
+- Haz clic en "Save policy"
+
+================================================================================
+
+✅ PASO 5: PRUEBA EN LA APP
+
+1. En tu terminal, ejecuta:
+   expo start --clear
+
+2. Escanea el código QR con Expo Go
+
+3. En la app:
+   - Ve a "Conductores"
+   - Haz clic en "+"
+   - Toca el área de foto
+   - Selecciona "Tomar Foto" o "Galería"
+   - Toma/selecciona una foto
+   - Completa los datos
+   - Haz clic en "Guardar"
+   - Verifica que la foto aparezca en la tarjeta
+
+================================================================================
+
+RESUMEN:
+✅ Paso 1: app.json - HECHO
+⏳ Paso 2: Agregar campos BD - FALTA (1 min)
+⏳ Paso 3: Crear bucket - FALTA (1 min)
+⏳ Paso 4: Políticas - FALTA (5 min)
+✅ Paso 5: Prueba - LISTO
+
+TOTAL: ~7 minutos
+
+================================================================================
+
+ERRORES COMUNES:
+
+❌ "Bucket no encontrado"
+✅ Verifica que se llame exactamente "conductores" (minúsculas)
+
+❌ "Permiso denegado"
+✅ Verifica que las 3 políticas estén creadas
+
+❌ "Foto no se sube"
+✅ Ejecuta: expo start --verbose
+✅ Revisa los errores en la consola
+
+❌ "Foto no aparece"
+✅ Recarga la app
+✅ Verifica que foto_url se guardó en la BD
+
+================================================================================
+
+DOCUMENTACIÓN COMPLETA:
+
+- GUIA_SUPABASE_STORAGE.md - Guía paso a paso con detalles
+- PASOS_VISUALES_SUPABASE.md - Pasos con ejemplos
+- CHECKLIST_FOTOS.md - Checklist rápido
+- RESUMEN_CONFIGURACION_FOTOS.md - Resumen general
+
+================================================================================
+
+¿NECESITAS AYUDA?
+
+1. Revisa los logs: expo start --verbose
+2. Verifica Supabase Dashboard
+3. Consulta la documentación
+4. Limpia caché: expo start --clear
+
+================================================================================
